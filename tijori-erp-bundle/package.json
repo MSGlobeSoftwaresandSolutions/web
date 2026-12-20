@@ -1,0 +1,128 @@
+{
+  "name": "tijori-erp",
+  "private": true,
+  "version": "1.0.3",
+  "description": "Jewellery inventory, billing, workshop, savings scheme, supplier, and customer management desktop application.",
+  "author": "MS Globe Software and Solutions",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "test:operations": "npm run build:shared && npm run build:api && node --test tests/operations.integration.test.mjs",
+    "test": "npm run build:shared && npm run build:api && node --test tests/operations.integration.test.mjs tests/erp-request.test.mjs tests/web-auth-tenancy.test.mjs tests/live-sync.test.mjs tests/dev-admin-portal.test.mjs",
+    "preview": "vite preview",
+    "dev:api": "npm --prefix apps/api run dev",
+    "build:api": "npm --prefix apps/api run build",
+    "build:shared": "npm --prefix packages/shared run build",
+    "build:web:api": "esbuild apps/api/src/server.ts --bundle --platform=node --format=cjs --packages=external --alias:@tijori/shared=./packages/shared/src/index.ts --outfile=web-build/server.cjs",
+    "build:web": "npm run build && npm run build:web:api",
+    "start": "node web-build/server.cjs",
+    "build:desktop:api": "esbuild apps/api/src/server.ts --bundle --platform=node --format=cjs --packages=external --alias:@tijori/shared=./packages/shared/src/index.ts --outfile=desktop-build/api.cjs",
+    "build:desktop:database": "node desktop/prepare-database.cjs",
+    "dist:windows": "npm run build && npm run build:desktop:api && npm run build:desktop:database && electron-builder --win nsis",
+    "dist:windows:msix": "npm run build && npm run build:desktop:api && npm run build:desktop:database && electron-builder --win appx && node desktop/sign-msix.cjs",
+    "dist:windows:app": "npm run build && npm run build:desktop:api && npm run build:desktop:database && electron-builder --win --x64 --dir"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@fastify/static": "^7.0.4",
+    "@prisma/client": "^5.22.0",
+    "fastify": "^4.28.0",
+    "jspdf": "^4.2.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.81.0",
+    "prisma": "^5.22.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  },
+  "build": {
+    "appId": "com.tijori.jewelleryerp",
+    "productName": "Tijori Jewellery ERP",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "release-installer"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "desktop-build/api.cjs",
+      "desktop-build/initial.db",
+      "package.json",
+      {
+        "from": "node_modules/.prisma/client",
+        "to": "node_modules/.prisma/client",
+        "filter": [
+          "**/*",
+          "!**/*.tmp*"
+        ]
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "LICENSE.txt",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/.prisma/**",
+      "node_modules/@prisma/engines/**"
+    ],
+    "win": {
+      "forceCodeSigning": false,
+      "icon": "public/tijori.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "include": "build/installer.nsh",
+      "installerIcon": "public/tijori.ico",
+      "uninstallerIcon": "public/tijori.ico",
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tijori Jewellery ERP"
+    },
+    "appx": {
+      "applicationId": "TijoriJewelleryERP",
+      "identityName": "MSGlobesoftwaresandsoluti.TijoriERPJwelleryManagem",
+      "displayName": "Tijori ERP Jwellery Management",
+      "publisherDisplayName": "MS Globe softwares and solutions",
+      "publisher": "CN=A4A401D9-9714-4DC7-A71B-503EB80EC90C",
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.19041.0",
+      "artifactName": "${productName} Setup ${version}.msix"
+    }
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "esbuild@0.28.2": true,
+    "prisma@5.22.0": true,
+    "electron@38.8.6": true
+  }
+}

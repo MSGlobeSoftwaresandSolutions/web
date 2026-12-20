@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tijori-erp-web
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 4000
+      - key: TIJORI_DATA_DIR
+        value: /data
+      - key: TIJORI_ALLOW_REGISTRATION
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: GOLDAPI_KEY
+        sync: false
+    disk:
+      name: tijori-data
+      mountPath: /data
+      sizeGB: 5

@@ -1,0 +1,23 @@
+{
+  "name": "Tijori Jewellery ERP",
+  "short_name": "Tijori ERP",
+  "description": "Jewellery inventory, billing, workshop, savings schemes, supplier, and customer management web application.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/tijori-brand.png",
+      "sizes": "768x768",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

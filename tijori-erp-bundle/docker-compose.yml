@@ -1,0 +1,21 @@
+services:
+  tijori:
+    build: .
+    container_name: tijori-web
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4000"
+      TIJORI_DATA_DIR: /data
+      TIJORI_ALLOW_REGISTRATION: "${TIJORI_ALLOW_REGISTRATION:-true}"
+      TIJORI_COOKIE_SECURE: "${TIJORI_COOKIE_SECURE:-}"
+      TRUST_PROXY: "${TRUST_PROXY:-true}"
+      GOLDAPI_KEY: "${GOLDAPI_KEY:-}"
+    volumes:
+      - tijori_data:/data
+
+volumes:
+  tijori_data:

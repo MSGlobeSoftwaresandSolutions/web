@@ -1,0 +1,341 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String
+  branchId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id])
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    User[]
+  products Product[]
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  address   String?
+  tier      String   @default("Retail")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sales        Sale[]
+  transactions CustomerTransaction[]
+  serviceOrders ServiceOrder[]
+  savingsSchemes SavingsScheme[]
+}
+
+model CustomerTransaction {
+  id          String   @id @default(cuid())
+  customerId  String
+  type        String
+  reference   String
+  description String   @default("")
+  amount      Decimal
+  createdAt   DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  redeemedScheme SavingsScheme? @relation("SchemeRedemption")
+
+  @@index([customerId, createdAt])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  company   String   @default("")
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases    Purchase[]
+  transactions SupplierTransaction[]
+}
+
+model SupplierTransaction {
+  id             String   @id @default(cuid())
+  supplierId     String
+  type           String
+  reference      String
+  description    String   @default("")
+  baseWeight     Decimal
+  purity         String   @default("24K")
+  pureGoldWeight Decimal  @default(0)
+  labourRate     Decimal  @default(0)
+  labourWeight   Decimal  @default(0)
+  otherTaxRate   Decimal  @default(0)
+  otherTaxWeight Decimal  @default(0)
+  totalWeight    Decimal
+  createdAt      DateTime @default(now())
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId, createdAt])
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  sku            String   @unique
+  barcode        String?  @unique
+  name           String
+  category       String
+  metal          String?
+  purity         String?
+  imageUrl       String?
+  grossWeight    Decimal?
+  netMetalWeight Decimal?
+  makingCharge   Decimal?
+  sellPrice      Decimal
+  costPrice      Decimal?
+  stock          Int      @default(0)
+  branchId       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  branch             Branch?             @relation(fields: [branchId], references: [id])
+  jewelleryItems     JewelleryItem[]
+  stockMovements     StockMovement[]
+  saleItems          SaleItem[]
+  purchaseItems      PurchaseItem[]
+  customerOrderItems CustomerOrderItem[]
+}
+
+model JewelleryItem {
+  id             String   @id @default(cuid())
+  productId      String
+  serialNumber   String   @unique
+  hallMark       String?
+  grossWeight    Decimal
+  netMetalWeight Decimal
+  status         String   @default("available")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model MetalRate {
+  id          String   @id @default(cuid())
+  metal       String
+  purity      String
+  ratePerGram Decimal
+  effectiveAt DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([metal, purity, effectiveAt])
+}
+
+model Purchase {
+  id            String   @id @default(cuid())
+  supplierId    String
+  invoiceNumber String
+  totalAmount   Decimal
+  status        String   @default("draft")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  supplier      Supplier       @relation(fields: [supplierId], references: [id])
+  purchaseItems PurchaseItem[]
+}
+
+model PurchaseItem {
+  id         String   @id @default(cuid())
+  purchaseId String
+  productId  String
+  quantity   Int      @default(1)
+  weight     Decimal?
+  costPrice  Decimal
+  createdAt  DateTime @default(now())
+
+  purchase Purchase @relation(fields: [purchaseId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  customerId    String?
+  subtotal      Decimal
+  tax           Decimal
+  total         Decimal
+  status        String   @default("paid")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customer  Customer?  @relation(fields: [customerId], references: [id])
+  saleItems SaleItem[]
+  payments  Payment[]
+}
+
+model SaleItem {
+  id          String   @id @default(cuid())
+  saleId      String
+  productId   String?
+  itemName    String?
+  itemSku     String?
+  quantity    Int      @default(1)
+  unitPrice   Decimal
+  discount    Decimal  @default(0)
+  taxSnapshot Decimal
+  createdAt   DateTime @default(now())
+
+  sale    Sale    @relation(fields: [saleId], references: [id])
+  product Product? @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  saleId    String
+  type      String
+  amount    Decimal
+  reference String?
+  createdAt DateTime @default(now())
+
+  sale Sale @relation(fields: [saleId], references: [id])
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  quantity  Int
+  unitCost  Decimal?
+  weight    Decimal?
+  direction String
+  reason    String
+  reference String?
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model CustomerOrder {
+  id            String    @id @default(cuid())
+  customerName  String
+  status        String
+  deliveryDate  DateTime?
+  totalEstimate Decimal
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  items CustomerOrderItem[]
+}
+
+model CustomerOrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  productId    String
+  quantity     Int
+  unitEstimate Decimal
+
+  order   CustomerOrder @relation(fields: [orderId], references: [id])
+  product Product       @relation(fields: [productId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model Karigar {
+  id String @id @default(cuid())
+  name String
+  phone String @default("")
+  specialty String @default("")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders ServiceOrder[]
+}
+
+model ServiceOrder {
+  id String @id @default(cuid())
+  reference String @unique
+  kind String
+  customerId String
+  description String
+  deliveryDate DateTime
+  estimate Decimal @default(0)
+  status String @default("received")
+  karigarId String?
+  metal String
+  purity String
+  issuedWeight Decimal @default(0)
+  metalIssued Boolean @default(false)
+  returnedWeight Decimal @default(0)
+  wastageWeight Decimal @default(0)
+  wage Decimal @default(0)
+  notes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  karigar Karigar? @relation(fields: [karigarId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+  @@index([karigarId, status])
+  @@index([status, deliveryDate])
+}
+
+model SavingsScheme {
+  id String @id @default(cuid())
+  reference String @unique
+  customerId String
+  name String
+  monthlyAmount Decimal
+  months Int
+  bonusAmount Decimal @default(0)
+  startDate DateTime
+  maturityDate DateTime
+  status String @default("active")
+  redeemedAt DateTime?
+  redemptionReference String? @unique
+  redemptionTransactionId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  payments SchemePayment[]
+  redemptionTransaction CustomerTransaction? @relation("SchemeRedemption", fields: [redemptionTransactionId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+}
+
+model SchemePayment {
+  id String @id @default(cuid())
+  schemeId String
+  installment Int
+  amount Decimal
+  reference String @unique
+  paidAt DateTime
+  createdAt DateTime @default(now())
+  scheme SavingsScheme @relation(fields: [schemeId], references: [id], onDelete: Restrict)
+
+  @@unique([schemeId, installment])
+}

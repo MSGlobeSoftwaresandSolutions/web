@@ -1,0 +1,45 @@
+.erp-section { min-width: 0; }
+.erp-workspace { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.erp-workspace > *, .erp-details { min-width: 0; }
+.erp-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.erp-form-grid .erp-wide { grid-column: 1 / -1; }
+.erp-toolbar, .erp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.erp-toolbar { margin-bottom: 18px; }
+.erp-toolbar input, .erp-toolbar select { min-height: 42px; border: 1px solid rgba(148, 163, 184, .22); border-radius: 10px; padding: 0 12px; background: #0f172a; color: #e2e8f0; max-width: 100%; }
+.erp-toolbar input { flex: 1; min-width: 160px; }
+.erp-toolbar select option { background: #0f172a; }
+.erp-table-scroll { width: 100%; overflow-x: auto; }
+.erp-table-scroll .data-table { min-width: 650px; }
+.erp-table-scroll .data-table td { vertical-align: top; }
+.erp-error, .erp-success { padding: 14px 16px; border-radius: 10px; margin: 0; overflow-wrap: anywhere; }
+.erp-error { border: 1px solid rgba(248, 113, 113, .35); background: rgba(127, 29, 29, .18); color: #fecaca; }
+.erp-success { border: 1px solid rgba(74, 222, 128, .3); background: rgba(20, 83, 45, .16); color: #bbf7d0; }
+.erp-muted { color: #94a3b8; font-size: .9rem; line-height: 1.55; }
+.erp-status { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; background: rgba(148, 163, 184, .13); color: #cbd5e1; white-space: nowrap; }
+.erp-status.ready, .erp-status.matured, .erp-status.fast { background: rgba(34, 197, 94, .12); color: #86efac; }
+.erp-status.overdue, .erp-status.dead, .erp-status.cancelled { background: rgba(239, 68, 68, .12); color: #fca5a5; }
+.erp-status.in_progress, .erp-status.active, .erp-status.slow { background: rgba(250, 204, 21, .1); color: #fde68a; }
+.erp-card-list { display: grid; gap: 12px; }
+.erp-card-list > button { width: 100%; text-align: left; cursor: pointer; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, .18); border-radius: 12px; padding: 16px; background: #111c30; }
+.erp-card-list > button[aria-pressed="true"] { border-color: #d4a72c; background: rgba(250, 204, 21, .06); }
+.erp-section textarea { width: 100%; resize: vertical; min-height: 82px; border: 1px solid rgba(148, 163, 184, .2); border-radius: 10px; background: rgba(15, 23, 42, .45); color: #e2e8f0; padding: 10px 12px; font: inherit; box-sizing: border-box; }
+.erp-section input, .erp-section select { color: #e2e8f0; min-width: 0; }
+.erp-section input[type="date"] { color-scheme: dark; }
+.erp-section button:disabled { opacity: .5; cursor: default; }
+.erp-section button:focus-visible, .erp-section input:focus-visible, .erp-section select:focus-visible, .erp-section textarea:focus-visible { outline: 2px solid #d4a72c; outline-offset: 3px; }
+.erp-section .panel h3:first-child { margin-top: 0; }
+.erp-section .data-table tr[data-selected="true"] { background: rgba(250, 204, 21, .06); }
+.erp-section .data-table th { white-space: nowrap; }
+.erp-section .small-button { width: auto; margin-top: 0; }
+.erp-section .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.erp-section .stat-card strong { font-size: clamp(1.2rem, 2vw, 1.85rem); overflow-wrap: anywhere; }
+.erp-ageing-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 14px; align-items: end; }
+.erp-ageing-settings .customer-field { margin-bottom: 0; }
+.erp-ageing-settings button { min-height: 42px; }
+.erp-ageing-buckets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.erp-ageing-buckets > div { border-left: 3px solid #d4a72c; padding: 8px 14px; display: grid; gap: 6px; }
+.erp-ageing-buckets span, .erp-ageing-buckets small { color: #94a3b8; }
+@media (max-width: 1200px) { .erp-workspace { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .erp-section .kpi-grid, .erp-ageing-buckets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .erp-ageing-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .erp-form-grid, .erp-ageing-settings { grid-template-columns: 1fr; } .erp-section .page-header { align-items: flex-start; flex-direction: column; } }
+@media (min-width: 981px) { .sidebar { position: sticky; top: 0; height: 100vh; min-height: 0; overflow-y: auto; } .content { min-width: 0; } }
